@@ -178,6 +178,41 @@ export function Settings() {
 
             <div>
               <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-muted-foreground">Preferred Days</span>
+                <span className="font-medium">{localUser.preferences.preferredDays.length} picked</span>
+              </div>
+              <div className="flex gap-1.5">
+                {(['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const).map((label, index) => {
+                  const picked = localUser.preferences.preferredDays.includes(index)
+                  return (
+                    <button
+                      key={label}
+                      aria-pressed={picked}
+                      onClick={() => {
+                        const next = picked
+                          ? localUser.preferences.preferredDays.filter((d) => d !== index)
+                          : [...localUser.preferences.preferredDays, index].sort((a, b) => a - b)
+                        void handleUpdatePreference('preferredDays', next)
+                      }}
+                      className={cn(
+                        'flex-1 py-2 rounded-lg text-sm transition-colors',
+                        picked
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-secondary text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                A block from the Coach or the Cato inbox is dated on these days, the first {localUser.preferences.trainingDaysPerWeek} of them each week. Changing them affects the next install or update, not sessions already scheduled.
+              </p>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Session Duration</span>
                 <span className="font-medium">{localUser.preferences.sessionDurationMinutes}m</span>
               </div>
