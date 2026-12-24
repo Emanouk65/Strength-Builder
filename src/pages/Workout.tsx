@@ -27,6 +27,7 @@ import { getWarmupDrills, getCooldownStretches, type MobilityDrill } from '@/lib
 import { readinessDisplay, type ReadinessResult } from '@/lib/readiness'
 import { triggerHaptic, playChime } from '@/lib/feedback'
 import { requestCatoSync } from '@/lib/catoSync'
+import { useKeyboardOffset } from '@/lib/useKeyboardOffset'
 import { Button, Sheet } from '@/components/ui'
 import { CheckInForm } from '@/components/CheckInForm'
 import {
@@ -234,7 +235,7 @@ export function Workout() {
   const handleExit = () => setShowExitConfirm(true)
 
   return (
-    <div className="min-h-screen pb-8">
+    <div className={cn('min-h-screen', rest ? 'pb-28' : 'pb-8')}>
       {/* Exit confirmation overlay */}
       {showExitConfirm && (
         <div
@@ -464,8 +465,15 @@ function RestTimer({
   const done = remaining === 0
   const pct = total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : 0
 
+  // Sit just above the keyboard while a set is being typed; otherwise rest on
+  // the bottom edge, clear of the home indicator.
+  const keyboardOffset = useKeyboardOffset()
+
   return (
-    <div className="fixed inset-x-0 bottom-4 z-40 px-4 pointer-events-none">
+    <div
+      className="fixed inset-x-0 z-40 px-4 pointer-events-none"
+      style={{ bottom: keyboardOffset > 0 ? keyboardOffset + 8 : 'max(16px, env(safe-area-inset-bottom))' }}
+    >
       <div className={cn(
         'pointer-events-auto max-w-lg mx-auto rounded-full glass-bar pl-2 pr-2 py-2 flex items-center gap-2',
         done && 'ring-1 ring-emerald-400/50'
